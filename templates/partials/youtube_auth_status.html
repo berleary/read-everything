@@ -1,0 +1,14 @@
+{% if state == "not_connected" %}
+  <div>
+    <p class="muted" style="margin: 0">Not connected. Set up Gmail first.</p>
+  </div>
+{% elif state == "needs_reauth" %}
+  <div>
+    <p class="muted" style="margin: 0 0 0.75rem 0">Re-authentication required.</p>
+    <a class="button-link" href="/auth/gmail">Connect Google Account &rarr;</a>
+  </div>
+{% else %}
+  <div>
+    <p style="margin: 0">Connected.</p>
+  </div>
+{% endif %}

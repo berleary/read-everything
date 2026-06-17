@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% with suppress_feed_oob=True %}
+    {% include "partials/feed_content.html" %}
+  {% endwith %}
+{% endblock %}

@@ -1,0 +1,104 @@
+{% set type_icon = {'rss': '🌐', 'web': '🌐', 'gmail': '📨', 'youtube': '📺', 'reddit': '🗿', 'openalex': '🎓'}.get(item.source_type, '🌐') %}
+<section class="item-detail">
+  <div class="item-action-bar">
+    <button
+      class="button button-subtle item-action-back"
+      type="button"
+      hx-get="/sources/{{ item.source_id }}/items"
+      hx-target="#content"
+      hx-swap="innerHTML scroll:top"
+    >&larr; Back</button>
+    <span class="meta">{{ type_icon }} {{ item.source_name }} · {{ item.fetched_at | format_date }}</span>
+    <span class="spacer"></span>
+
+    <div class="content-toolbar">
+      <button
+        class="tb"
+        {% if not item.saved %}
+          hx-post="/items/{{ item.id }}/save"
+          hx-target="closest section"
+          hx-swap="outerHTML"
+          hx-indicator="this"
+        {% else %}disabled{% endif %}
+        title="{% if item.saved %}Saved to library{% else %}Save to library{% endif %}"
+      >{% if item.saved %}&#10003;{% else %}&#128190;{% endif %}</button>
+
+      {% if item.source_type in ('rss', 'web', 'gmail', 'youtube') %}
+      <button
+        class="tb"
+        hx-post="/items/{{ item.id }}/detailed-summary"
+        hx-target="closest section"
+        hx-swap="outerHTML"
+        hx-indicator="this"
+        title="{% if item.detailed_summary %}Re-summarise{% else %}Summarise in depth{% endif %}"
+      >&#10024;</button>
+      {% endif %}
+
+      {% if item.url and item.source_type in ('rss', 'web', 'youtube', 'openalex') %}
+      <a class="tb" href="{{ item.url }}" target="_blank" rel="noopener" title="View original">&#127760;</a>
+      {% endif %}
+
+      {% if item.url and item.source_type in ('rss', 'web') %}
+      <a class="tb" href="https://archive.is/{{ item.url }}" target="_blank" rel="noopener" title="View on archive.is">&#129399;</a>
+      {% endif %}
+    </div>
+
+    <div class="content-toolbar">
+      <button id="signal-up" class="tb" type="button" onclick="rateSource(10)" title="Good source">&#128077;</button>
+      <button id="signal-down" class="tb" type="button" onclick="rateSource(-10)" title="Poor source">&#128078;</button>
+    </div>
+  </div>
+
+  <h1>{{ item.title }}</h1>
+
+  {% if item.summary %}
+  <div class="item-detail-lede">{{ item.summary }}</div>
+  {% endif %}
+
+  {% if item.detailed_summary %}
+  <div class="item-detail-summary">
+    <div class="item-detail-summary-label">Summary</div>
+    <div class="item-detail-summary-body">{{ item.detailed_summary }}</div>
+  </div>
+  {% endif %}
+
+  <div class="item-detail-content">
+    {% if item.content %}
+      {{ item.content | safe }}
+    {% else %}
+      <p class="muted">No content available for this item.</p>
+    {% endif %}
+  </div>
+</section>
+<script>
+(function () {
+  var timer = null;
+  var pending = 0;
+  var itemId = {{ item.id }};
+
+  function updateUI() {
+    var up = document.getElementById('signal-up');
+    var down = document.getElementById('signal-down');
+    if (!up || !down) return;
+    up.classList.toggle('is-signal-active', pending > 0);
+    up.classList.toggle('is-signal-muted', pending < 0);
+    down.classList.toggle('is-signal-active', pending < 0);
+    down.classList.toggle('is-signal-muted', pending > 0);
+  }
+
+  function flush() {
+    if (pending !== 0) {
+      fetch('/items/' + itemId + '/signal?delta=' + pending, { method: 'POST' });
+    }
+  }
+
+  window.rateSource = function (delta) {
+    clearTimeout(timer);
+    pending = (pending === delta) ? 0 : delta;
+    updateUI();
+    if (pending !== 0) {
+      timer = setTimeout(flush, 2000);
+    }
+  };
+}());
+</script>

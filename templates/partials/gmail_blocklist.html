@@ -1,0 +1,33 @@
+<div id="gmail-blocklist">
+  {% if gmail_blocklist %}
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.5rem;">
+      <thead>
+        <tr style="text-align: left; border-bottom: 1px solid var(--border);">
+          <th style="padding: 0.4rem 0.75rem 0.4rem 0; color: var(--muted);">Sender</th>
+          <th style="padding: 0.4rem 0.75rem; color: var(--muted);">Email</th>
+          <th style="padding: 0.4rem 0; color: var(--muted);"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in gmail_blocklist %}
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 0.4rem 0.75rem 0.4rem 0;">{{ row.sender_name or '—' }}</td>
+          <td style="padding: 0.4rem 0.75rem; color: var(--muted); word-break: break-all;">{{ row.sender_email }}</td>
+          <td style="padding: 0.4rem 0;">
+            <button
+              class="button button-subtle"
+              style="font-size: 0.8rem; min-height: 1.8rem; padding: 0.2rem 0.6rem;"
+              hx-delete="/settings/gmail-blocklist/{{ row.sender_email }}"
+              hx-target="#gmail-blocklist"
+              hx-swap="outerHTML"
+              hx-confirm="Unblock {{ row.sender_email }}? New emails from this sender will appear again."
+            >Unblock</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted" style="margin: 0.5rem 0 0;">No blocked senders.</p>
+  {% endif %}
+</div>

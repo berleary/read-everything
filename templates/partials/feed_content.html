@@ -1,0 +1,63 @@
+{% if not suppress_feed_oob %}
+  <div id="source-list" hx-swap-oob="true">
+    {% with suppress_view_tabs_oob=True %}
+      {% include "partials/source_list.html" %}
+    {% endwith %}
+  </div>
+  {% with oob=True %}{% include "partials/view_tabs.html" %}{% endwith %}
+{% endif %}
+
+<section class="item-list-shell">
+  <div class="item-list-header">
+    <h2>{% if search_q %}Search: &ldquo;{{ search_q }}&rdquo;{% elif view == "must_read" %}&#9733; Must Read{% elif view == "sites" %}Sites{% elif view == "email" %}Email{% elif view == "video" %}Video{% elif view == "reddit" %}Reddit{% elif view == "papers" %}Papers{% else %}All Sources{% endif %}</h2>
+    <div class="content-toolbar">
+      {% if not search_q %}
+      <button
+        class="tb"
+        {% if has_items %}
+          hx-post="/items/mark-all-read"
+          hx-vals='{"view": "{{ view }}"}'
+          hx-target="#content"
+          hx-swap="innerHTML scroll:top"
+        {% else %}
+          disabled
+        {% endif %}
+        title="Mark all read"
+      >&#9745;</button>
+      {% endif %}
+      <a class="tb" href="/settings" title="Settings">&#9881;</a>
+      <a class="tb" href="/sources/new" title="Add source">&#65291;</a>
+      {% include "partials/fetch_status.html" %}
+    </div>
+  </div>
+  {% if has_items %}
+    <div class="item-group">
+      {% for row in rows %}
+        {% if row.kind == "item" %}
+          {% with item=row.item %}{% include "partials/item_card.html" %}{% endwith %}
+        {% else %}
+          <a
+            class="batch-more"
+            href="/sources/{{ row.source_id }}/items"
+            hx-get="/sources/{{ row.source_id }}/items"
+            hx-target="#content"
+            hx-swap="innerHTML scroll:top"
+          >
+            <span>+{{ row.count }} more from {{ row.source_name }}</span>
+            <span class="batch-more-arrow">&rarr;</span>
+          </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      {% if search_q %}
+        <h2>No matches</h2>
+        <p>Nothing found for &ldquo;{{ search_q }}&rdquo;.</p>
+      {% else %}
+        <h2>No unread items</h2>
+        <p>Run a fetch to pull in the latest entries.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>

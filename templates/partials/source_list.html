@@ -1,0 +1,13 @@
+{% if not suppress_view_tabs_oob %}
+  {% with oob=True %}{% include "partials/view_tabs.html" %}{% endwith %}
+{% endif %}
+
+{% if sources %}
+  <div class="source-list">
+    {% for source in sources %}
+      {% include "partials/sidebar_source_row.html" %}
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="muted" style="padding: 0.5rem 0">No sources to show.</p>
+{% endif %}

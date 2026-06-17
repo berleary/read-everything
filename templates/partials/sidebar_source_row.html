@@ -1,0 +1,17 @@
+<div class="source-row {% if selected_source_id == source.id %}is-selected{% endif %}">
+  <a
+    class="source-link"
+    href="/sources/{{ source.id }}/items"
+    hx-get="/sources/{{ source.id }}/items"
+    hx-target="#content"
+    hx-swap="innerHTML scroll:top"
+  >
+    <span class="type-icon" title="{{ source.type }}">{{ {'rss': '🌐', 'web': '🌐', 'gmail': '📨', 'youtube': '📺', 'reddit': '🗿', 'openalex': '🎓'}.get(source.type, '🌐') }}</span>
+    <span class="source-name">{% if source.must_read %}{{ '⭐' if source.unread_count > 0 else '★' }} {% endif %}{{ source.name }}{% if source.score < 0 %} <span class="score-flag" title="Score: {{ source.score }}">↓</span>{% endif %}</span>
+    {% if source.degraded %}
+    <span id="source-badge-{{ source.id }}" class="badge badge-warn" title="Fetch errors">⚠</span>
+    {% else %}
+    <span id="source-badge-{{ source.id }}" class="badge {% if source.unread_count == 0 %}is-hidden{% endif %}">{{ source.unread_count }}</span>
+    {% endif %}
+  </a>
+</div>

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="source-form-shell">
+    <div class="item-list-header">
+      <div>
+        <h2>Add Source</h2>
+        <p class="muted">Enter a URL or subreddit — the app will detect the best fetch method automatically.</p>
+      </div>
+    </div>
+    <form class="source-form" action="/sources" method="post">
+      {% if error %}
+        <div class="form-error">{{ error }}</div>
+      {% endif %}
+      <label class="field">
+        <span>Name <span class="muted">(optional — auto-filled from URL)</span></span>
+        <input type="text" name="name" value="{{ name or '' }}">
+      </label>
+      <label class="field">
+        <span>URL or subreddit</span>
+        <input type="text" name="url" value="{{ url or '' }}" required placeholder="e.g. https://example.com or r/ClaudeCode or openalex:artificial intelligence">
+        <span class="muted" style="font-size:0.85em">For academic search: <em>openalex:term1, term2, term3</em></span>
+      </label>
+      <button class="button" type="submit">Add Source</button>
+    </form>
+  </section>
+{% endblock %}

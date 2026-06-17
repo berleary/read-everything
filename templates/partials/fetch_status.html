@@ -1,0 +1,31 @@
+{% set _view = view or 'all' %}
+<div
+  id="fetch-status"
+  class="tb-fetch-group{% if fetch_state.last_error %} is-error{% elif fetch_state.running %} is-running{% endif %}"
+  {% if fetch_state.running %}hx-get="/fetch/status?view={{ _view }}" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}
+>
+  <span class="tb-fetch-label">
+    {% if fetch_state.running %}Fetching…
+    {% elif fetch_state.last_error %}Failed
+    {% else %}{{ fetch_state.last_fetched_label }}{% endif %}
+  </span>
+  <button
+    class="tb"
+    {% if not fetch_state.running %}
+      hx-post="/fetch/all"
+      hx-vals='{"view": "{{ _view }}"}'
+      hx-target="#fetch-status"
+      hx-swap="outerHTML"
+    {% else %}
+      disabled
+    {% endif %}
+    title="{% if fetch_state.last_error %}{{ fetch_state.last_error }}{% elif fetch_state.running %}Fetching…{% else %}Fetch now{% endif %}"
+  >&#x21bb;</button>
+</div>
+{% if not fetch_state.running and sidebar_context is defined and not suppress_sidebar_oob %}
+  <div id="sidebar-sources" hx-swap-oob="outerHTML">
+    {% with sources=sidebar_context.sources, view=sidebar_context.view, has_sources=sidebar_context.has_sources, selected_source_id=sidebar_context.selected_source_id, fetch_state=sidebar_context.fetch_state, suppress_sidebar_oob=True %}
+      {% include "partials/sidebar_sources.html" %}
+    {% endwith %}
+  </div>
+{% endif %}

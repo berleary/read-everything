@@ -1,0 +1,16 @@
+{% if state == "not_configured" %}
+  <div>
+    <p class="muted" style="margin: 0 0 0.75rem 0">Client secret missing. Put `gmail-client-secret.json` in `/config` first.</p>
+  </div>
+{% elif state == "connected" %}
+  <div>
+    <p style="margin: 0 0 0.35rem 0">Connected</p>
+    <p class="muted" style="margin: 0 0 0.75rem 0">Gmail newsletters will be discovered during fetch runs.</p>
+    <a class="button-link" href="/auth/gmail">Re-authorize</a>
+  </div>
+{% else %}
+  <div>
+    <p class="muted" style="margin: 0 0 0.75rem 0">Client secret found. Finish the browser-based OAuth flow to connect Gmail.</p>
+    <a class="button-link" href="/auth/gmail">Connect Gmail</a>
+  </div>
+{% endif %}

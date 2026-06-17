@@ -1,0 +1,19 @@
+# Single service: the web app. AI calls go to any OpenAI-compatible API, by default
+# OpenAI directly. Provide your key via $LLM_API_KEY in the environment (or
+# `llm.api_key` in config.yaml). Point `llm.api_base` elsewhere for another provider.
+services:
+  app:
+    build: .
+    image: read-everything:local
+    ports:
+      - "8081:8081"
+    volumes:
+      - ~/.local/share/read-everything:/data:Z
+      - ~/.config/read-everything:/config:Z
+    environment:
+      - DATA_DIR=/data
+      - CONFIG_DIR=/config
+      - LLM_API_KEY=${LLM_API_KEY:-}
+    restart: unless-stopped
+    mem_limit: 1500m
+    cpus: 1.0

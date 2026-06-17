@@ -1,0 +1,90 @@
+{%- macro entry(m) -%}
+<li class="digest-entry">
+  <a class="digest-entry-link" hx-get="{{ m.in_app_url }}" hx-target="#content" hx-swap="innerHTML scroll:top">
+    {% if m.must_read %}<span class="digest-star" title="Must-read source">&#9733;</span>{% endif %}<span class="digest-entry-title">{{ m.title }}</span>
+  </a>
+  {% if m.url %}<a class="digest-entry-ext" href="{{ m.url }}" title="Open original">&#8599;</a>{% endif %}
+  <div class="digest-entry-thesis"><span class="digest-entry-source">{{ m.source }}</span>{% if m.thesis %} &mdash; {{ m.thesis }}{% endif %}</div>
+</li>
+{%- endmacro -%}
+
+<section class="item-list-shell digest">
+  <div class="item-list-header">
+    <div>
+      <h2>Daily digest</h2>
+      <div class="digest-subhead">
+        {% if digest_date %}{{ digest_date | format_date }}{% endif %}
+        {% if digest %} &middot; {{ digest.counts['in'] }} in &middot; {{ digest.counts.ideas }} ideas &middot; {{ digest.counts.set_aside }} set aside{% endif %}
+      </div>
+    </div>
+    <div class="digest-nav">
+      {% if not is_latest %}
+        <a class="digest-navlink" hx-get="/digest" hx-target="#content" hx-swap="innerHTML scroll:top" href="/digest">&larr; Latest</a>
+      {% endif %}
+      <a class="digest-navlink" hx-get="/digest/archive" hx-target="#content" hx-swap="innerHTML scroll:top" href="/digest/archive">Archive</a>
+    </div>
+  </div>
+
+  {% if needs_generation and digest_date %}
+    <div class="digest-banner">Today&rsquo;s digest runs at 8am &mdash; showing {{ digest_date | format_date }} for now.</div>
+  {% endif %}
+
+  {% if not digest %}
+    <div class="empty-state">
+      <h2>No digest yet</h2>
+      <p>The daily digest is generated automatically at 8am. Your first one will appear tomorrow morning.</p>
+    </div>
+  {% else %}
+    {% if digest.intro %}<p class="digest-intro">{{ digest.intro }}</p>{% endif %}
+
+    {% if digest.idea_of_the_day %}
+      {% set idea = digest.idea_of_the_day %}
+      <article class="digest-hero">
+        <div class="digest-hero-label">&#9733; Idea of the day</div>
+        <a class="digest-hero-title" hx-get="{{ idea.in_app_url }}" hx-target="#content" hx-swap="innerHTML scroll:top">{{ idea.title }}</a>
+        <div class="digest-meta">{{ idea.source }}{% if idea.url %} &middot; <a href="{{ idea.url }}">original &#8599;</a>{% endif %}</div>
+        {% if idea.blurb %}<p class="digest-hero-blurb">{{ idea.blurb }}</p>{% endif %}
+      </article>
+    {% endif %}
+
+    {% for theme in digest.themes %}
+      <section class="digest-theme">
+        <h3 class="digest-theme-title">{{ theme.title }}</h3>
+        {% if theme.note %}<p class="digest-theme-note">{{ theme.note }}</p>{% endif %}
+        <ul class="digest-list">
+          {% for m in theme['items'] %}{{ entry(m) }}{% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+
+    {% if digest.deeper %}
+      <section class="digest-section">
+        <h3 class="digest-section-title">Worth a deeper read</h3>
+        <ul class="digest-list">{% for m in digest.deeper %}{{ entry(m) }}{% endfor %}</ul>
+      </section>
+    {% endif %}
+
+    {% if digest.outside %}
+      <section class="digest-section">
+        <h3 class="digest-section-title">Outside your usual lanes</h3>
+        <ul class="digest-list">{% for m in digest.outside %}{{ entry(m) }}{% endfor %}</ul>
+      </section>
+    {% endif %}
+
+    {% if digest.set_aside %}
+      <details class="digest-setaside">
+        <summary>Set aside ({{ digest.set_aside | length }})</summary>
+        <ul class="digest-list">
+          {% for m in digest.set_aside %}
+            <li class="digest-entry digest-entry-muted">
+              <a class="digest-entry-link" hx-get="/items/{{ m.item_id }}" hx-target="#content" hx-swap="innerHTML scroll:top">
+                <span class="digest-entry-title">{{ m.title }}</span>
+              </a>
+              <div class="digest-entry-thesis"><span class="digest-entry-source">{{ m.source }}</span>{% if m.reason %} &mdash; {{ m.reason }}{% endif %}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+  {% endif %}
+</section>

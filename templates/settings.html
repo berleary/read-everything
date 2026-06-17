@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="source-form-shell">
+    <div class="item-list-header">
+      <div>
+        <h2>Settings</h2>
+        <p class="muted">Manage service connections.</p>
+      </div>
+      <a href="/" class="button-link">&larr; Back</a>
+    </div>
+
+    <div class="settings-row">
+      <span class="settings-row-label">Gmail</span>
+      <div id="gmail-auth-status" hx-get="/auth/gmail/status" hx-trigger="load" hx-swap="innerHTML">
+        <p class="muted">Checking…</p>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <span class="settings-row-label">YouTube</span>
+      <div id="youtube-auth-status" hx-get="/auth/youtube/status" hx-trigger="load" hx-swap="innerHTML">
+        <p class="muted">Checking…</p>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <span class="settings-row-label">Database</span>
+      {% if db_size_mb > 200 %}
+      <div class="degraded-banner">
+        <span>⚠ {{ db_size_mb }} MB — consider pruning old items or fetch logs.</span>
+      </div>
+      {% else %}
+      <span class="muted">{{ db_size_mb }} MB</span>
+      {% endif %}
+    </div>
+
+    <details class="settings-disclosure" style="margin-top: 0.25rem; border-top: none;">
+      <summary class="settings-disclosure-summary">Gmail blocked senders</summary>
+      <p class="muted" style="margin: 0.25rem 0 0.5rem;">Senders deleted from your sources. New emails from these addresses will be ignored.</p>
+      {% include "partials/gmail_blocklist.html" %}
+    </details>
+
+    <details class="settings-disclosure">
+      <summary class="settings-disclosure-summary">Poor sources</summary>
+      <p class="muted" style="margin: 0.25rem 0 0.5rem;">Sources with a negative score — marked Poor more than saved or rated Good.</p>
+      <div id="poor-sources" hx-get="/settings/poor-sources" hx-trigger="load" hx-swap="outerHTML">
+        <p class="muted">Loading…</p>
+      </div>
+    </details>
+
+    {% if fetch_errors %}
+    <details class="settings-disclosure">
+      <summary class="settings-disclosure-summary">Recent fetch errors</summary>
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.5rem;">
+        <thead>
+          <tr style="text-align: left; border-bottom: 1px solid var(--border);">
+            <th style="padding: 0.4rem 0.75rem 0.4rem 0; color: var(--muted);">Time</th>
+            <th style="padding: 0.4rem 0.75rem; color: var(--muted);">Source</th>
+            <th style="padding: 0.4rem 0; color: var(--muted);">Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in fetch_errors %}
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 0.4rem 0.75rem 0.4rem 0; white-space: nowrap; color: var(--muted);">{{ row.fetched_at[:16] }}</td>
+            <td style="padding: 0.4rem 0.75rem; white-space: nowrap;">{{ row.source_name or '—' }}</td>
+            <td style="padding: 0.4rem 0; word-break: break-word; font-family: monospace;">{{ row.error }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+    {% endif %}
+  </section>
+{% endblock %}

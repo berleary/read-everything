@@ -1,0 +1,71 @@
+<section class="item-list-shell">
+  <div class="item-list-header">
+    <h2>{{ source.name }}</h2>
+    <div class="content-toolbar">
+      {% set unread_count = items | selectattr("read", "equalto", 0) | list | length %}
+      <button
+        class="tb"
+        {% if unread_count > 0 %}
+          hx-post="/items/mark-all-read"
+          hx-vals='{"source_id": {{ source.id }}}'
+          hx-target="#content"
+          hx-swap="innerHTML scroll:top"
+        {% else %}
+          disabled
+        {% endif %}
+        title="Mark all read"
+      >&#9745;</button>
+      <a class="tb" href="/settings" title="Settings">&#9881;</a>
+      <a class="tb" href="/sources/new" title="Add source">&#65291;</a>
+      <a class="tb" href="/sources/{{ source.id }}/edit" title="Edit source">&#9998;</a>
+      {% if fetch_state is defined %}
+        {% include "partials/fetch_status.html" %}
+      {% endif %}
+    </div>
+  </div>
+
+  {% if source.degraded %}
+  <div class="degraded-banner">
+    <span>⚠ This source hasn't synced successfully in a while.</span>
+    <div class="degraded-actions">
+      <a href="/sources/{{ source.id }}/edit">Edit source</a>
+      <button
+        hx-delete="/sources/{{ source.id }}"
+        hx-confirm="Delete this source and all its items?"
+        hx-target="#content"
+        hx-swap="innerHTML scroll:top"
+      >Delete source</button>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if items %}
+    {% set unread_items = items | selectattr("read", "equalto", 0) | list %}
+    {% set read_items = items | selectattr("read", "equalto", 1) | list %}
+    <div class="item-groups">
+      <div class="item-group">
+        {% for item in unread_items %}
+          {% include "partials/item_card.html" %}
+        {% endfor %}
+      </div>
+      {% if read_items %}
+        <div class="divider">Already read</div>
+        <div class="item-group">
+          {% for item in read_items %}
+            {% include "partials/item_card.html" %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>No items yet</h2>
+      <p>Run a fetch to pull in this source's latest entries.</p>
+    </div>
+  {% endif %}
+</section>
+{% if source.degraded %}
+<span id="source-badge-{{ source.id }}" hx-swap-oob="true" class="badge badge-warn" title="Fetch errors">⚠</span>
+{% else %}
+<span id="source-badge-{{ source.id }}" hx-swap-oob="true" class="badge {% if source.unread_count == 0 %}is-hidden{% endif %}">{{ source.unread_count }}</span>
+{% endif %}

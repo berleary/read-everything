@@ -1,0 +1,20 @@
+<div id="view-tabs"{% if oob %} hx-swap-oob="true"{% endif %}>
+  <div class="category-tabs">
+    <button class="tab-btn tab-btn-star {% if view == 'must_read' %}is-active{% endif %}" hx-get="/feed?view=must_read" hx-target="#content" hx-swap="innerHTML scroll:top" title="Must read">&#9733;</button>
+    <button class="tab-btn {% if not view or view == 'all' %}is-active{% endif %}" style="flex:1" hx-get="/feed?view=all" hx-target="#content" hx-swap="innerHTML scroll:top">All</button>
+  </div>
+  <div class="type-tabs">
+    <button class="type-tab {% if view == 'sites' %}is-active{% endif %}" hx-get="/feed?view=sites" hx-target="#content" hx-swap="innerHTML scroll:top">
+      <span class="type-tab-icon">&#127760;</span><span>Sites</span>
+    </button>
+    <button class="type-tab {% if view == 'email' %}is-active{% endif %}" hx-get="/feed?view=email" hx-target="#content" hx-swap="innerHTML scroll:top">
+      <span class="type-tab-icon">&#128232;</span><span>Email</span>
+    </button>
+    <button class="type-tab {% if view == 'video' %}is-active{% endif %}" hx-get="/feed?view=video" hx-target="#content" hx-swap="innerHTML scroll:top">
+      <span class="type-tab-icon">&#128250;</span><span>Video</span>
+    </button>
+    <button class="type-tab {% if view == 'papers' %}is-active{% endif %}" hx-get="/feed?view=papers" hx-target="#content" hx-swap="innerHTML scroll:top">
+      <span class="type-tab-icon">&#127891;</span><span>Papers</span>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,5 @@
+{% if source.degraded %}
+<span id="source-badge-{{ source.id }}" class="badge badge-warn" title="Fetch errors">⚠</span>
+{% else %}
+<span id="source-badge-{{ source.id }}" class="badge {% if source.unread_count == 0 %}is-hidden{% endif %}">{{ source.unread_count }}</span>
+{% endif %}

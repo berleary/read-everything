@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environment
+.venv/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+
+# Claude Code
+.claude/
+
+# Codex
+.codex
+
+# Playwright MCP runtime logs
+.playwright-mcp/
+
+# Feedback
+feedback/
+
+# Debug screenshots
+mobile-*.png
+
+# Secrets — host/env only, never committed
+*.env

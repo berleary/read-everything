@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="source-form-shell">
+    <div class="item-list-header">
+      <div>
+        <h2>Edit Source</h2>
+        <p class="muted">Update the source details.</p>
+      </div>
+    </div>
+    <form class="source-form" action="/sources/{{ source.id }}/edit" method="post">
+      {% if error %}
+        <div class="form-error">{{ error }}</div>
+      {% endif %}
+      {% if detected_message %}
+        <div class="form-note" id="detected-note">
+          <span>{{ detected_message }}</span>
+          <button class="button-link button-subtle" type="button" onclick="document.getElementById('detected-note').remove()">Dismiss</button>
+        </div>
+      {% endif %}
+      <label class="field">
+        <span>Name</span>
+        <input type="text" name="name" value="{{ source.name }}" required>
+      </label>
+      {% if source.type == 'youtube' %}
+        <div class="field">
+          <span>Channel</span>
+          <p class="muted" style="margin:0; padding:0.4rem 0">
+            Auto-managed via YouTube subscription sync
+          </p>
+        </div>
+      {% elif source.type == 'gmail' %}
+        <div class="field">
+          <span>Email</span>
+          <p class="muted" style="margin:0; padding:0.4rem 0">
+            Fetched from Gmail inbox
+          </p>
+        </div>
+      {% elif source.type == 'reddit' %}
+        <label class="field">
+          <span>Subreddit</span>
+          <input type="text" name="url" value="{{ source.config_url }}" required>
+        </label>
+      {% elif source.type == 'openalex' %}
+        <label class="field">
+          <span>Search query</span>
+          <input type="text" name="url" value="{{ source.config_url }}" required>
+          <span class="muted" style="font-size:0.85em">Comma-separated terms, e.g. <em>artificial intelligence, machine learning, LLM</em></span>
+        </label>
+      {% else %}
+        <label class="field">
+          <span>URL</span>
+          <input type="text" name="url" value="{{ source.config_url }}" required>
+        </label>
+      {% endif %}
+      <label class="checkbox-field">
+        <input type="checkbox" name="enabled" value="1" {% if source.enabled %}checked{% endif %}>
+        <span>Enabled</span>
+      </label>
+      <label class="checkbox-field">
+        <input type="checkbox" name="must_read" value="1" {% if source.must_read %}checked{% endif %}>
+        <span>Must-read (always shown first)</span>
+      </label>
+      <div class="field">
+        <span>Source score</span>
+        <p class="muted" style="margin:0; padding: 0.4rem 0">{{ source.score }}</p>
+      </div>
+      <div class="form-actions">
+        <button class="button" type="submit">Save</button>
+        <a class="button-link button-subtle" href="/sources/{{ source.id }}/items">Cancel</a>
+        <button
+          class="button button-danger"
+          type="button"
+          hx-delete="/sources/{{ source.id }}"
+          hx-confirm="Delete {{ source.name }}?"
+          hx-target="#sidebar-sources"
+          hx-swap="outerHTML"
+          hx-on::after-request="window.location='/'"
+        >
+          Delete
+        </button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ReadEverything</title>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=29">
+  </head>
+  <body>
+    <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Open menu">&#9776;</button>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <div class="layout">
+      <nav class="sidebar" id="sidebar">
+        <div class="sidebar-title" hx-get="/feed?view=all" hx-target="#content" hx-swap="innerHTML scroll:top">ReadEverything</div>
+        <form class="sidebar-search" hx-get="/search" hx-target="#content" hx-swap="innerHTML scroll:top">
+          <input type="search" name="q" placeholder="Search…" autocomplete="off">
+        </form>
+        <a class="sidebar-nav-link" hx-get="/digest" hx-target="#content" hx-swap="innerHTML scroll:top" href="/digest">
+          <span class="sidebar-nav-icon">📰</span> Daily digest
+        </a>
+        <div id="sidebar-sources">
+          {% include "partials/sidebar_sources.html" %}
+        </div>
+      </nav>
+      <main id="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script>
+      (function () {
+        var toggle = document.getElementById('sidebar-toggle');
+        var sidebar = document.getElementById('sidebar');
+        var backdrop = document.getElementById('sidebar-backdrop');
+
+        function openSidebar() {
+          sidebar.classList.add('is-open');
+          backdrop.classList.add('is-open');
+        }
+        function closeSidebar() {
+          sidebar.classList.remove('is-open');
+          backdrop.classList.remove('is-open');
+        }
+
+        toggle.addEventListener('click', function () {
+          sidebar.classList.contains('is-open') ? closeSidebar() : openSidebar();
+        });
+        backdrop.addEventListener('click', closeSidebar);
+
+        document.addEventListener('htmx:afterRequest', function () {
+          if (window.innerWidth <= 800) closeSidebar();
+        });
+
+        function externalLinksNewTab() {
+          document.querySelectorAll('a:not([hx-get]):not([hx-post]):not([hx-delete]):not([hx-put]):not([target])').forEach(function (a) {
+            var href = a.getAttribute('href') || '';
+            if (href.startsWith('/') || href.startsWith('#') || href === '') return;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          });
+        }
+        document.addEventListener('DOMContentLoaded', externalLinksNewTab);
+        document.addEventListener('htmx:afterSwap', externalLinksNewTab);
+
+        function pinTitle() { document.title = 'ReadEverything'; }
+        document.addEventListener('DOMContentLoaded', pinTitle);
+        document.addEventListener('htmx:afterSwap', pinTitle);
+      })();
+    </script>
+  </body>
+</html>

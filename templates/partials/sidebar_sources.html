@@ -1,0 +1,21 @@
+{% if gmail_needs_reauth %}
+<a class="gmail-reauth-banner" href="/settings">
+  <span>⚠ Gmail needs to be reverified.</span>
+  <span class="gmail-reauth-cta">Reconnect →</span>
+</a>
+{% endif %}
+
+{% if youtube_needs_reauth %}
+<a class="gmail-reauth-banner" href="/settings">
+  <span>⚠ YouTube needs to be reverified.</span>
+  <span class="gmail-reauth-cta">Reconnect →</span>
+</a>
+{% endif %}
+
+{% include "partials/view_tabs.html" %}
+
+<div id="source-list">
+  {% with suppress_view_tabs_oob=True %}
+    {% include "partials/source_list.html" %}
+  {% endwith %}
+</div>

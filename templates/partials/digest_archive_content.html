@@ -1,0 +1,33 @@
+<section class="item-list-shell digest">
+  <div class="item-list-header">
+    <div>
+      <h2>Digest archive</h2>
+      <div class="digest-subhead">{{ entries | length }} recent digest{{ '' if entries | length == 1 else 's' }}</div>
+    </div>
+    <div class="digest-nav">
+      <a class="digest-navlink" hx-get="/digest" hx-target="#content" hx-swap="innerHTML scroll:top" href="/digest">&larr; Latest</a>
+    </div>
+  </div>
+
+  {% if not entries %}
+    <div class="empty-state">
+      <h2>No digests yet</h2>
+      <p>The daily digest is generated automatically at 8am. Your first one will appear tomorrow morning.</p>
+    </div>
+  {% else %}
+    <ul class="digest-archive-list">
+      {% for e in entries %}
+        <li>
+          <a class="digest-archive-row" hx-get="/digest?date={{ e.digest_date }}" hx-target="#content"
+             hx-swap="innerHTML scroll:top" href="/digest?date={{ e.digest_date }}">
+            <div class="digest-archive-date">
+              {{ e.digest_date | format_date }}{% if e.is_today %} <span class="digest-today-badge">today</span>{% endif %}
+            </div>
+            {% if e.idea_title %}<div class="digest-archive-idea">{{ e.idea_title }}</div>{% endif %}
+            <div class="digest-archive-counts">{{ e.ideas }} ideas &middot; {{ e.themes }} themes &middot; {{ e.set_aside }} set aside</div>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>

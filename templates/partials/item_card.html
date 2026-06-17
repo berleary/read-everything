@@ -1,0 +1,28 @@
+<article
+  class="item-card {% if item.read %}is-read{% endif %} {% if item.source_must_read %}is-must-read{% elif item.source_score and item.source_score >= 50 %}is-high-score{% endif %}"
+  hx-get="/items/{{ item.id }}"
+  hx-target="#content"
+  hx-swap="innerHTML scroll:top"
+  hx-on:click="htmx.trigger('#mark-read-{{ item.id }}', 'markread')"
+>
+  <div
+    id="mark-read-{{ item.id }}"
+    class="visually-hidden"
+    hx-post="/items/{{ item.id }}/read"
+    hx-trigger="markread"
+    hx-target="#source-badge-{{ item.source_id }}"
+    hx-swap="outerHTML"
+  ></div>
+  <div class="item-card-header">
+    <div class="source-link">
+      {% if not item.read %}
+        <span class="unread-dot"></span>
+      {% endif %}
+      <div>
+        <h3 class="item-card-title">{{ item.title }}</h3>
+        <div class="item-card-meta">{{ {'rss': '🌐', 'web': '🌐', 'gmail': '📨', 'youtube': '📺', 'reddit': '🗿', 'openalex': '🎓'}.get(item.source_type, '🌐') }} {{ item.source_name }} · {{ item.fetched_at | format_date }}</div>
+      </div>
+    </div>
+  </div>
+  <p class="item-card-preview">{% if item.summary %}<span class="summary-indicator">AI</span> {{ item.summary }}{% else %}{{ item.content | strip_style_blocks | striptags | truncate(200, True, '') }}{% endif %}</p>
+</article>
